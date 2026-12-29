@@ -52,6 +52,8 @@ var run=function(){var s=q.value.toLowerCase().trim().split(/\s+/),k=0;cards.for
 if(sp.get('q'))q.value=sp.get('q');if(sp.get('brand'))fb.value=sp.get('brand');if(sp.get('q')||sp.get('brand'))run();
 q.oninput=function(){run();clearTimeout(st);st=setTimeout(function(){if(q.value.length>2)ev('search',{q:q.value.slice(0,40),found:$$('.pc:not([hidden])',pg).length})},1200)};fb.onchange=fs.onchange=run;q.form.onsubmit=function(e){e.preventDefault();run()};
 var cur=$('.sd [aria-current]');if(cur&&innerWidth<1021)cur.parentNode.parentNode.scrollLeft=cur.offsetLeft-60}
+/* анимация улицы только когда она видна */
+var hr=$('.hero');if(hr&&'IntersectionObserver'in window)new IntersectionObserver(function(e){hr.classList.toggle('off',!e[0].isIntersecting)}).observe(hr);
 /* партнёры */
 var pr=$('.pr[data-more]'),pm=$('.pr-m');if(pr&&pr.children.length>18){pr.classList.add('cut');pm.hidden=false;pm.onclick=function(){pr.classList.remove('cut');pm.hidden=true}}
 /* подсказка языка: без принудительного перехода */
@@ -59,13 +61,13 @@ var pr=$('.pr[data-more]'),pm=$('.pr-m');if(pr&&pr.children.length>18){pr.classL
 /* Новый год: отсчёт по Ташкенту */
 var cd=$('#cd');if(cd&&R.classList.contains('ny')){var T=new Date(Date.now()+18e6),y=T.getUTCFullYear()+(T.getUTCMonth()==11?1:0),end=Date.UTC(y,0,1)-18e6,els=$$('[data-c]',cd),tick=function(){var s=Math.floor((end-Date.now())/1000);if(s<=0){$('ol',cd).hidden=true;$('p b',cd).textContent=t.nyT;$('p span',cd).textContent=t.nyS;clearInterval(iv);return}[Math.floor(s/86400),Math.floor(s/3600)%24,Math.floor(s/60)%60,s%60].forEach(function(v,i){els[i].textContent=v})},iv=setInterval(tick,1000);tick()}
 /* снег */
-var cv2=$('#snow'),btn=$('[data-snow]');if(R.classList.contains('ny')&&cv2){var x=cv2.getContext('2d'),W,Hh,dpr,F=[],raf=0,last=0,dark=[],on=!calm&&!R.classList.contains('nosnow'),wind=0;
+var cv2=$('#snow'),btn=$('[data-snow]');if(R.classList.contains('ny')&&cv2){var x=cv2.getContext('2d'),W,Hh,dpr,F=[],raf=0,last=0,dark=[],dz=1,on=!calm&&!R.classList.contains('nosnow'),wind=0;
 var size=function(){dpr=Math.min(devicePixelRatio||1,1.5);W=innerWidth;Hh=innerHeight;cv2.width=W*dpr;cv2.height=Hh*dpr;x.setTransform(dpr,0,0,dpr,0,0);var n=Math.min(90,Math.round(W/15));F=[];for(var i=0;i<n;i++)F.push({x:Math.random()*W,y:Math.random()*Hh,r:.9+Math.pow(Math.random(),2)*2.9,s:.35+Math.random()*.75,p:Math.random()*6.3,k:Math.random()<.12})};
 var zones=function(){dark=$$('.hero,.fir,.ft').map(function(e){var r=e.getBoundingClientRect();return[r.top,r.bottom]}).filter(function(z){return z[1]>0&&z[0]<Hh})};
 var star=function(f){x.lineWidth=1.1;x.beginPath();for(var i=0;i<3;i++){var a=f.p*.3+i*1.047,dx=Math.cos(a)*f.r*2.3,dy=Math.sin(a)*f.r*2.3;x.moveTo(f.x-dx,f.y-dy);x.lineTo(f.x+dx,f.y+dy)}x.stroke()};
-var draw=function(ts){raf=requestAnimationFrame(draw);if(ts-last<30)return;var d=Math.min(3,(ts-last)/16.7);last=ts;zones();x.clearRect(0,0,W,Hh);wind=Math.sin(ts/9000)*.35;for(var i=0;i<F.length;i++){var f=F[i];f.p+=.018*d;f.y+=f.s*(.6+f.r*.32)*d;f.x+=(Math.sin(f.p)*.35+wind)*d;if(f.y>Hh+8){f.y=-8;f.x=Math.random()*W}if(f.x>W+8)f.x=-8;if(f.x<-8)f.x=W+8;var dk=dark.some(function(z){return f.y>z[0]&&f.y<z[1]});x.fillStyle=x.strokeStyle=dk?'rgba(255,255,255,.88)':'rgba(120,175,205,.5)';if(f.k)star(f);else{x.beginPath();x.arc(f.x,f.y,f.r,0,6.283);x.fill()}}};
+var draw=function(ts){raf=requestAnimationFrame(draw);if(ts-last<(W<760?40:30))return;var d=Math.min(3,(ts-last)/16.7);last=ts;if(dz){zones();dz=0}x.clearRect(0,0,W,Hh);wind=Math.sin(ts/9000)*.35;for(var i=0;i<F.length;i++){var f=F[i];f.p+=.018*d;f.y+=f.s*(.6+f.r*.32)*d;f.x+=(Math.sin(f.p)*.35+wind)*d;if(f.y>Hh+8){f.y=-8;f.x=Math.random()*W}if(f.x>W+8)f.x=-8;if(f.x<-8)f.x=W+8;var dk=dark.some(function(z){return f.y>z[0]&&f.y<z[1]});x.fillStyle=x.strokeStyle=dk?'rgba(255,255,255,.88)':'rgba(120,175,205,.5)';if(f.k)star(f);else{x.beginPath();x.arc(f.x,f.y,f.r,0,6.283);x.fill()}}};
 var go=function(){cancelAnimationFrame(raf);if(on&&!D.hidden){last=performance.now();raf=requestAnimationFrame(draw)}else x.clearRect(0,0,W,Hh)};
 var lab=function(){btn.setAttribute('aria-pressed',on);btn.setAttribute('aria-label',on?t.snowOff:t.snowOn)};
-size();lab();go();var rs;addEventListener('resize',function(){if(innerWidth==W&&Math.abs(innerHeight-Hh)<120)return;clearTimeout(rs);rs=setTimeout(size,150)});D.addEventListener('visibilitychange',go);
+size();lab();addEventListener('scroll',function(){dz=1},{passive:true});var st0=function(){setTimeout(go,900)};D.readyState=='complete'?st0():addEventListener('load',st0);var rs;addEventListener('resize',function(){if(innerWidth==W&&Math.abs(innerHeight-Hh)<120)return;clearTimeout(rs);rs=setTimeout(function(){size();dz=1},150)});D.addEventListener('visibilitychange',go);
 btn.onclick=function(){on=!on;R.classList.toggle('nosnow',!on);set('hh_snow',on?'1':'0');lab();go()}}
 })();

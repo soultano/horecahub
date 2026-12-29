@@ -7,22 +7,115 @@
   "cleanUrls": true,
   "trailingSlash": false,
   "redirects": [
-    { "source": "/:path*", "has": [{ "type": "host", "value": "www.horecahub.uz" }], "destination": "https://horecahub.uz/:path*", "permanent": true },
-    { "source": "/", "has": [{ "type": "query", "key": "lang", "value": "uz" }], "destination": "/uz", "permanent": true },
-    { "source": "/", "has": [{ "type": "query", "key": "lang", "value": "en" }], "destination": "/en", "permanent": true },
-    { "source": "/catalog.html", "has": [{ "type": "query", "key": "lang", "value": "uz" }], "destination": "/uz/catalog", "permanent": true },
-    { "source": "/catalog.html", "has": [{ "type": "query", "key": "lang", "value": "en" }], "destination": "/en/catalog", "permanent": true },
-    { "source": "/contact", "destination": "/contacts", "permanent": true },
-    { "source": "/contact-us", "destination": "/contacts", "permanent": true }
+    {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.horecahub.uz"
+        }
+      ],
+      "destination": "https://horecahub.uz/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "lang",
+          "value": "uz"
+        }
+      ],
+      "destination": "/uz",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "lang",
+          "value": "en"
+        }
+      ],
+      "destination": "/en",
+      "permanent": true
+    },
+    {
+      "source": "/catalog",
+      "has": [
+        {
+          "type": "query",
+          "key": "lang",
+          "value": "uz"
+        }
+      ],
+      "destination": "/uz/catalog",
+      "permanent": true
+    },
+    {
+      "source": "/catalog",
+      "has": [
+        {
+          "type": "query",
+          "key": "lang",
+          "value": "en"
+        }
+      ],
+      "destination": "/en/catalog",
+      "permanent": true
+    },
+    {
+      "source": "/contact",
+      "destination": "/contacts",
+      "permanent": true
+    },
+    {
+      "source": "/contact-us",
+      "destination": "/contacts",
+      "permanent": true
+    }
   ],
   "headers": [
-    { "source": "/(a|fonts)/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }] },
-    { "source": "/(img|og)/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=604800, stale-while-revalidate=86400" }] },
-    { "source": "/(.*)", "headers": [
-      { "key": "X-Content-Type-Options", "value": "nosniff" },
-      { "key": "X-Frame-Options", "value": "SAMEORIGIN" },
-      { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
-      { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=()" }
-    ] }
+    {
+      "source": "/(a|fonts)/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/(img|og)/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=604800, stale-while-revalidate=86400"
+        }
+      ]
+    },
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "SAMEORIGIN"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(), microphone=(), geolocation=()"
+        }
+      ]
+    }
   ]
 }
