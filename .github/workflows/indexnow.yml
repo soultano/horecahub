@@ -1,0 +1,26 @@
+name: live-check
+# Проверяет живой сайт и сообщает Яндексу и Bing о страницах из карты сайта (IndexNow).
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/indexnow.yml', 'src/blog/**', 'src/data/**']
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check every URL
+        run: |
+          sleep 45
+          S=https://horecahub.uz
+          curl -s $S/sitemap.xml | grep -oP '(?<=<loc>)[^<]+' > urls.txt; echo "LIVE urls $(wc -l < urls.txt)"
+          xargs -P 12 -I{} curl -s -o /dev/null -w '%{http_code}\n' {} < urls.txt | sort | uniq -c | sed 's/^/LIVE status /'
+          for u in "https://www.horecahub.uz/uz/catalog" "$S/index.html" "$S/catalog.html" "$S/?lang=uz" "$S/catalog.html?lang=en" "$S/net-takoj" "$S/_vercel/insights/script.js" "$S/og/ru.jpg" "$S/favicon.ico" "$S/robots.txt"; do
+            echo "LIVE $u -> $(curl -s -o /dev/null -w '%{http_code} %{redirect_url} %{size_download}b' "$u")"; done
+          curl -sI $S/ | grep -iE 'cache-control|x-frame|strict' | sed 's/^/LIVE /'
+      - name: IndexNow
+        run: |
+          K=7c1f0a9be4d2463d9a5e8f3b6c70d214
+          node -e 'const f=require("fs");console.log(JSON.stringify({host:"horecahub.uz",key:process.argv[1],keyLocation:"https://horecahub.uz/"+process.argv[1]+".txt",urlList:f.readFileSync("urls.txt","utf8").trim().split("\n")}))' $K > b.json
+          for h in yandex.com/indexnow api.indexnow.org/indexnow; do echo "LIVE indexnow $h $(curl -s -o r.txt -w '%{http_code}' -H 'Content-Type: application/json; charset=utf-8' --data @b.json https://$h) $(head -c 200 r.txt)"; done
