@@ -1,0 +1,23 @@
+name: audit
+# Lighthouse и проверка живых страниц. Результат в логе запуска.
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/audit.yml', 'src/audit-urls.txt']
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm i -g lighthouse@12 >/dev/null 2>&1
+      - name: Lighthouse
+        run: |
+          for u in $(cat src/audit-urls.txt 2>/dev/null || echo "https://horecahub.uz/ https://horecahub.uz/catalog.html"); do
+            for f in mobile desktop; do
+              [ $f = desktop ] && P="--preset=desktop" || P=""
+              lighthouse "$u" $P --quiet --chrome-flags="--headless=new --no-sandbox" --output=json --output-path=r.json || continue
+              node -e 'const r=require("./r.json"),a=r.audits,c=r.categories;console.log("RESULT",process.argv[1],r.requestedUrl,Object.keys(c).map(k=>k+"="+Math.round(c[k].score*100)).join(" "),"LCP="+a["largest-contentful-paint"].displayValue,"CLS="+a["cumulative-layout-shift"].displayValue,"TBT="+a["total-blocking-time"].displayValue,"bytes="+a["total-byte-weight"].displayValue);for(const k in c)for(const x of c[k].auditRefs){const y=a[x.id];if(y.score!==null&&y.score<0.9&&x.weight>0)console.log("  FAIL",k,x.id,y.displayValue||"",JSON.stringify((y.details&&y.details.items||[]).slice(0,3).map(i=>i.node?i.node.selector:i.url||i.source||"")).slice(0,260))}' $f
+            done
+          done
